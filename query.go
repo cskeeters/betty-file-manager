@@ -29,6 +29,8 @@ type Query struct {
 	Or    bool // true if OR logic, false for AND
 }
 
+var fzf_initialized bool = false
+
 func ParseQuery(query string) *Query {
 	// Smart case: case-sensitive if query contains uppercase letters
 	caseSensitive := query != strings.ToLower(query)
@@ -80,6 +82,12 @@ func parseTerm(s string, caseSensitive bool) Term {
 }
 
 func (q *Query) Eval(text string) int {
+	if !fzf_initialized {
+		algo.Init("default")
+		fzf_initialized = true
+	}
+
+
 	chars := util.RunesToChars([]rune(text))
 	score := 0
 	for _, term := range q.Terms {
