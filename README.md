@@ -277,7 +277,7 @@ repl = "=Initech="
 
 ## Plugins
 
-Plugins are programs or scripts that are run by `bfm` on command.  The command will either start with `plugin` or `iplugin`.  `iplugin` tells bfm that the plugin is *interactive*.  Interactive plugins can show output and take input from the user over the terminal while regular plugins are like single commands (like `rm -f`).  If a `plugin` fails `stdout` and `stderr` will be shown to the user on an error screen.
+Plugins are programs or scripts that are run by `bfm` on command.  The command will either start with `plugin` or `iplugin`.  `iplugin` tells bfm that the plugin is *interactive*.  Interactive plugins can show output and take input from the user over the terminal while regular plugins are like single commands (like `rm -f`).  If a `plugin` fails, `stdout` and `stderr` will be shown to the user on an error screen.
 
 ```toml
 default_plugins = true
