@@ -30,6 +30,7 @@ type Query struct {
 }
 
 var fzf_initialized bool = false
+var slab = util.MakeSlab(1024*1024, 1024)
 
 func ParseQuery(query string) *Query {
 	// Smart case: case-sensitive if query contains uppercase letters
@@ -122,22 +123,22 @@ func (q *Query) evalTerm(term Term, chars *util.Chars) int {
 	var score int
 	switch term.Type {
 	case termExact:
-		res, _ = algo.ExactMatchNaive(term.CaseSensitive, true, true, chars, pattern, false, nil)
+		res, _ = algo.ExactMatchNaive(term.CaseSensitive, true, true, chars, pattern, false, slab)
 		score = res.Score
 	case termExactBoundary:
-		res, _ = algo.ExactMatchBoundary(term.CaseSensitive, true, true, chars, pattern, false, nil)
+		res, _ = algo.ExactMatchBoundary(term.CaseSensitive, true, true, chars, pattern, false, slab)
 		score = res.Score
 	case termPrefix:
-		res, _ = algo.PrefixMatch(term.CaseSensitive, true, true, chars, pattern, false, nil)
+		res, _ = algo.PrefixMatch(term.CaseSensitive, true, true, chars, pattern, false, slab)
 		score = res.Score
 	case termSuffix:
-		res, _ = algo.SuffixMatch(term.CaseSensitive, true, true, chars, pattern, false, nil)
+		res, _ = algo.SuffixMatch(term.CaseSensitive, true, true, chars, pattern, false, slab)
 		score = res.Score
 	case termEqual:
-		res, _ = algo.EqualMatch(term.CaseSensitive, true, true, chars, pattern, false, nil)
+		res, _ = algo.EqualMatch(term.CaseSensitive, true, true, chars, pattern, false, slab)
 		score = res.Score
 	default: // termFuzzy
-		res, _ = algo.FuzzyMatchV2(term.CaseSensitive, true, true, chars, pattern, false, nil)
+		res, _ = algo.FuzzyMatchV2(term.CaseSensitive, true, true, chars, pattern, false, slab)
 		score = res.Score
 	}
 	if term.Inverse {
