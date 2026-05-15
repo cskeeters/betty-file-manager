@@ -1,4 +1,4 @@
-.PHONY: bfm
+.PHONY: fzf install clean
 
 VERSION = $(shell git describe --always --long --dirty)
 
@@ -13,7 +13,8 @@ install:
 	cp bfm /usr/local/bin/
 	$(SIGN)
 
-.PHONY: fzf
+clean:
+	go clean
 
 fzf:
 	curl -s https://raw.githubusercontent.com/junegunn/fzf/master/src/algo/algo.go -o fzf/algo/algo.go
