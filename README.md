@@ -313,6 +313,7 @@ The second path is to the *command* file.  They plugin may write any of the comm
 | `refresh`        | Refreshes the current tab                            |
 | `select <path>`  | Selects the file or directory specified by `<path>`  |
 | `error <msg>`    | Shows the user `<msg>`                               |
+| `quit`           | Exits the file manager                               |
 
 
 ### Bash Plugins

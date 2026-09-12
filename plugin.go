@@ -178,6 +178,10 @@ func (m *model) toTeaCmd(cmd string) tea.Cmd {
 		return deselectAll()
 	}
 
+	if cmd == "quit" {
+		return tea.Quit
+	}
+
 	return nil
 }
 
