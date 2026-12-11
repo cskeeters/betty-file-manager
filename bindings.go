@@ -56,6 +56,11 @@ func SetDefaultPlugins() {
 	})
 	config.Plugins = append(config.Plugins, Plugin{
 		Section: "Navigation",
+		Command: "iplugin goto_path",
+		Help: "Go to path (prompt prefilled from clipboard)",
+	})
+	config.Plugins = append(config.Plugins, Plugin{
+		Section: "Navigation",
 		Command: "iplugin autojump",
 		Help: "autojump (I'm feeling lucky)",
 	})
@@ -157,6 +162,7 @@ func SetDefaultBindings() {
 
 	// Pressing ctrl+/ sends ctrl+_ on VT102 compatible terminals such as iTerm2 and alacritty
 	SetBinding("ctrl+_",    "iplugin fzjump")
+	SetBinding("ctrl+g",    "iplugin goto_path")
 
 	SetBinding("J",         "iplugin autojump")     // I'm feeling lucky
 	SetBinding("ctrl+j",    "iplugin autojump FZF") // fzf on autojump results

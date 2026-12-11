@@ -1,0 +1,81 @@
+#!/usr/bin/env sh
+# Go to a path: interactive prompt, prefilled with the clipboard path if it exists.
+#
+# - Clipboard first line is used as the initial value, but only if it is
+#   an existing file or directory (after ~ expansion).
+# - Directory: cd into it.
+# - File: cd to its parent and move the cursor to the file.
+# - Relative paths are resolved against the current tab's directory.
+#
+# Uses `gum input` when available, falling back to an fzf prompt.
+# Clipboard works on macOS/BSD (pbpaste), Wayland (wl-paste), X11 (xclip/xsel).
+
+IFS="$(printf '\n\r')"
+
+source "$(dirname $0)/helper.sh"
+source "$(dirname $0)/clipboard.sh"
+
+if ! type gum >/dev/null 2>&1 && ! type fzf >/dev/null 2>&1; then
+    die "goto_path: need gum or fzf installed"
+fi
+
+cd "$CUR_DIR" || die "Cannot cd to $CUR_DIR"
+
+# Expand a leading ~ to $HOME
+expand_path() {
+    case "$1" in
+        "~")   printf '%s' "$HOME" ;;
+        "~"/*) printf '%s' "$HOME/${1#\~/}" ;;
+        *)     printf '%s' "$1" ;;
+    esac
+}
+
+# Prefill with the clipboard's first line, if it names an existing path
+clip=$(expand_path "$(clipboard_paste 2>/dev/null | head -n 1)")
+query=""
+if [ -n "$clip" ] && { [ -d "$clip" ] || [ -f "$clip" ]; }; then
+    query="$clip"
+fi
+
+if type gum >/dev/null 2>&1; then
+    # gum input: proper text-entry widget; --value prefills the field.
+    # Cancel (Esc/Ctrl+C) exits non-zero with no output.
+    sel=$(gum input --placeholder "Path to go to" --value "$query" --prompt "PATH> " \
+        --cursor.foreground="#F4AC45" --prompt.foreground="#04B575" \
+        --header="Betty File Manager" --header.foreground="#AAF") || exit 0
+else
+    # Fallback: fzf as a prompt. With --print-query, the first output
+    # line is the entered query. Esc cancels (no output).
+    sel=$(printf '' | fzf --query="$query" --print-query \
+        --header "PATH>  — type a path, Enter to jump, Esc to cancel" | head -n 1)
+fi
+
+# Trim surrounding whitespace
+sel=$(printf '%s' "$sel" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+
+[ -z "$sel" ] && exit 0
+
+sel=$(expand_path "$sel")
+
+# Resolve relative paths against the current directory
+case "$sel" in
+    /*) ;;
+    *)  sel="$CUR_DIR/$sel" ;;
+esac
+
+if [ ! -d "$sel" ] && [ ! -f "$sel" ]; then
+    echo "error Path does not exist: $sel" >> "$CMD_FILE"
+    exit 0
+fi
+
+if [ -d "$sel" ]; then
+    echo "cd $sel" >> "$CMD_FILE"
+else
+    # It's a file: cd to its parent dir, then jump the cursor to the file
+    DIRNAME=$(dirname "$sel")
+    BASENAME=$(basename "$sel")
+    if [ "$DIRNAME" != "." ] && [ "$DIRNAME" != "/" ]; then
+        echo "cd $DIRNAME" >> "$CMD_FILE"
+    fi
+    echo "select $BASENAME" >> "$CMD_FILE"
+fi
