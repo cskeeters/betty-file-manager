@@ -366,16 +366,19 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 				ct.filter = ""
 				ct.filterCursor = 0
 				ct.historyIndex = -1
+				ct.cursor = 0
 			case "backspace", "ctrl+h":
 				if ct.filterCursor > 0 {
 					ct.filter = deleteAt(ct.filter, ct.filterCursor-1)
 					ct.filterCursor--
 					ct.historyIndex = -1
+					ct.cursor = 0
 				}
 			case "delete", "ctrl+d":
 				if ct.filterCursor < len(ct.filter) {
 					ct.filter = deleteAt(ct.filter, ct.filterCursor)
 					ct.historyIndex = -1
+					ct.cursor = 0
 				}
 			case "left", "ctrl+b":
 				if ct.filterCursor > 0 {
@@ -399,14 +402,17 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 					ct.filter = ct.filter[:newPos] + ct.filter[ct.filterCursor:]
 					ct.filterCursor = newPos
 					ct.historyIndex = -1
+					ct.cursor = 0
 				}
 			case "ctrl+k", "alt+k":
 				ct.filter = ct.filter[:ct.filterCursor]
 				ct.historyIndex = -1
+				ct.cursor = 0
 			case "ctrl+u":
 				ct.filter = ct.filter[ct.filterCursor:]
 				ct.filterCursor = 0
 				ct.historyIndex = -1
+				ct.cursor = 0
 			case "up", "ctrl+p":
 				if len(ct.filterHistory) > 0 {
 					if ct.historyIndex == -1 {
@@ -416,6 +422,7 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					ct.filter = ct.filterHistory[ct.historyIndex]
 					ct.filterCursor = len(ct.filter)
+					ct.cursor = 0
 				}
 			case "down", "ctrl+n":
 				if ct.historyIndex >= 0 {
@@ -427,6 +434,7 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 						ct.filter = ct.filterHistory[ct.historyIndex]
 					}
 					ct.filterCursor = len(ct.filter)
+					ct.cursor = 0
 				}
 			case "ctrl+r":
 				if len(ct.filterHistory) > 0 {
@@ -475,6 +483,7 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 					ct.filter = insertAt(ct.filter, ct.filterCursor, rune(msg.String()[0]))
 					ct.filterCursor++
 					ct.historyIndex = -1
+					ct.cursor = 0
 				}
 			}
 			ct.ReRunFilter()
