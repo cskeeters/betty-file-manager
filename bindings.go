@@ -100,6 +100,11 @@ func SetDefaultPlugins() {
 		Command: "iplugin lazygit",
 		Help: "Open lazygit in the current folder",
 	})
+	config.Plugins = append(config.Plugins, Plugin{
+		Section: "Operations",
+		Command: "iplugin copy_path",
+		Help: "Copy full path of file/folder to clipboard",
+	})
 }
 
 func SetDefaultBindings() {
@@ -190,6 +195,7 @@ func SetDefaultBindings() {
 	SetBinding("L",         "plugin quicklook")
 	SetBinding("I",         "iplugin image_compress")
 	SetBinding("Z",         "iplugin lazygit")
+	SetBinding("Y",         "iplugin copy_path")
 
 	// This may be used to force OneDrive to download a file so that it can be opened without error (like in Acrobat)
 	SetBinding("ctrl+n",    "cat_to_null")

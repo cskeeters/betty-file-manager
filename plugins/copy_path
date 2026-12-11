@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Copy the full path of the current file/folder to the clipboard.
+#
+# If files are selected, copies all selected paths (one per line).
+# Otherwise copies the path of the hovered file/folder.
+# Falls back to the current directory if the list is empty.
+#
+# Works on macOS/BSD (pbcopy), Wayland (wl-copy), and X11 (xclip/xsel).
+
+IFS="$(printf '\n\r')"
+
+source "$(dirname $0)/helper.sh"
+source "$(dirname $0)/clipboard.sh"
+source "$(dirname $0)/termstyle.sh"
+
+PATHS_TO_COPY=()
+for P in "${PATHS[@]}"; do
+    [ -n "$P" ] && PATHS_TO_COPY+=("$P")
+done
+
+# No files (empty directory): copy the current directory instead
+if [ ${#PATHS_TO_COPY[@]} -eq 0 ]; then
+    PATHS_TO_COPY=("$CUR_DIR")
+fi
+
+# Colorway: header #AAF, labels green #04B575, paths light purple #A080FF
+HEADER=$(rgb 170 170 255)
+LABEL=$(rgb 4 181 117)
+PATHC=$(rgb 160 128 255)
+
+if printf '%s\n' "${PATHS_TO_COPY[@]}" | clipboard_copy; then
+    styleln "$HEADER" "Betty File Manager"
+    styleln "$LABEL" "Copied to clipboard:"
+    for P in "${PATHS_TO_COPY[@]}"; do
+        styleln "$PATHC" "  $P"
+    done
+else
+    styleln "$PATHC" "Failed to copy path to clipboard (need pbcopy, wl-copy, xclip, or xsel)"
+    echo "error Failed to copy path to clipboard" >> "$CMD_FILE"
+fi
+
+echo
+styleln "$LABEL" "Press any key to return to bfm..."
+read -s -n 1 -r _
+echo
