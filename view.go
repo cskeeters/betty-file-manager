@@ -26,6 +26,15 @@ const (
 	sizeSort     = iota
 )
 
+// File-list row layout, in terminal columns.
+const (
+	cursorWidth = 2 // the "> " / "  " cursor column
+	iconWidth   = 1 // a single Nerd Font glyph
+	nameGap     = 1 // space between the icon and the file name
+	modWidth    = 6 // right-aligned modification-date field
+	sizeWidth   = 6 // right-aligned size field
+)
+
 func GetModified(f fs.DirEntry) string {
 	info, err := f.Info()
 	if err != nil {
@@ -306,19 +315,15 @@ func (m *model) generateContent() string {
 			siz = GetSize(f)
 		}
 
-		// Cursor:2 Icon:2, Mod:2, Size:6
-		maxNameWidth := m.termWidth - 2 - 2
+		maxNameWidth := m.termWidth - cursorWidth - iconWidth
 		if full {
-			maxNameWidth = maxNameWidth - 6 - 6
+			maxNameWidth = maxNameWidth - modWidth - sizeWidth
 		}
-		// -1 reserves the leading space: the name area holds one space
-		// plus the name, so a name filling maxNameWidth would overflow
-		// the row by one and push mod/size right.
-		name := truncateFileName(f.Name(), maxNameWidth-1)
+		name := truncateFileName(f.Name(), maxNameWidth-nameGap)
 		nameWidth := utf8.RuneCountInString(name)
-		spaceWidth := maxNameWidth - nameWidth - 1
+		spaceWidth := maxNameWidth - nameWidth - nameGap
 
-		text := fmt.Sprintf(" %-"+strconv.Itoa(nameWidth)+"s", name)
+		text := strings.Repeat(" ", nameGap) + fmt.Sprintf("%-"+strconv.Itoa(nameWidth)+"s", name)
 		space := ""
 		if spaceWidth > 0 {
 			space = fmt.Sprintf("%"+strconv.Itoa(spaceWidth)+"s", " ")
@@ -386,13 +391,13 @@ func (m *model) generateContent() string {
 			nameStyle = selected
 		}
 
-		doc.WriteString(cursorStyle.Render(cursorText)) // 2 characters
+		doc.WriteString(cursorStyle.Render(cursorText))
 		doc.WriteString(iconStyle.Render(icon))
 		doc.WriteString(nameStyle.Render(text))
 		if full {
 			doc.WriteString(spaceStyle.Render(space))
-			doc.WriteString(modStyle.Render(fmt.Sprintf(" %5s", mod)))  // 6 characters
-			doc.WriteString(sizeStyle.Render(fmt.Sprintf(" %5s", siz))) // 6 characters
+			doc.WriteString(modStyle.Render(fmt.Sprintf("%*s", modWidth, mod)))
+			doc.WriteString(sizeStyle.Render(fmt.Sprintf("%*s", sizeWidth, siz)))
 		}
 		doc.WriteString("\n")
 	}
