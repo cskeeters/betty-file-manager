@@ -311,7 +311,10 @@ func (m *model) generateContent() string {
 		if full {
 			maxNameWidth = maxNameWidth - 6 - 6
 		}
-		name := truncateFileName(f.Name(), maxNameWidth)
+		// -1 reserves the leading space: the name area holds one space
+		// plus the name, so a name filling maxNameWidth would overflow
+		// the row by one and push mod/size right.
+		name := truncateFileName(f.Name(), maxNameWidth-1)
 		nameWidth := utf8.RuneCountInString(name)
 		spaceWidth := maxNameWidth - nameWidth - 1
 
