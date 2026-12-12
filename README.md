@@ -275,6 +275,32 @@ repl = "=Initech="
 ```
 
 
+## Theming
+
+bfm colors every UI element through named roles.  A role's value is a plain SGR code list — the same codes that appear in escape sequences — so `"34"` is a blue foreground, `"1;30;43"` is bold black on yellow, and `"107"` is a bright white background.  Override any role under `[theme.colors]` in bfmrc.toml; roles you leave out keep their built-in defaults.
+
+The UI elements and their role names:
+
+| Area | Roles |
+|---|---|
+| Heading bar | `top-status` `path` `tab-active` `tab-selected` `tab-inactive` |
+| File list | `folder` `symlink` `word` `acrobat` `excel` `file` `cursor-marker` `cursor` `selected` |
+| Dates | `last-modified-recent` `last-modified` `last-modified-old` |
+| Sizes | `size-small` `size-medium` `size-large` `size-xlarge` |
+| Status bar | `bottom-status` `mode` `filter` `filter-cursor` `position` `selected-status` `sorted-status` `help-status` |
+| Help popup | `help-h1` `help-h2` `help-shortcut` `help-description` |
+
+Color codes: `30-37` / `90-97` for foreground (palette slots 0-7 / 8-15), `40-47` / `100-107` for background, `38;5;N` / `48;5;N` for the extended palette, and `38;2;r;g;b` / `48;2;r;g;b` for truecolor (a truecolor value is fixed against theme changes).  Attributes: `1` bold, `2` faint, `3` italic, `4` underline, `5` blink, `7` reverse, `9` strikethrough.  Run `bfm --test-colors` for a live swatch reference of every code.
+
+```toml
+[theme.colors]
+path     = "1;34"     # bold blue CWD text
+folder   = "34"       # directories in blue
+selected = "1;30;43"  # selected rows: black bold on yellow
+```
+
+bfm's built-in defaults use ANSI palette slots only, so the terminal's theme decides the actual colors and bfm follows your desktop theme automatically.  One caveat: when the theme changes (for example an Omarchy theme switch), the terminal is retinted but a running bfm does not repaint on its own.  A `theme-set` hook that runs `pkill -USR1 -x bfm` (see `hooks/theme-set.d/bfm`) makes bfm redraw, picking up the terminal's new palette.
+
 ## Plugins
 
 Plugins are programs or scripts that are run by `bfm` on command.  The command will either start with `plugin` or `iplugin`.  `iplugin` tells bfm that the plugin is *interactive*.  Interactive plugins can show output and take input from the user over the terminal while regular plugins are like single commands (like `rm -f`).  If a `plugin` fails, `stdout` and `stderr` will be shown to the user on an error screen.

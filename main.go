@@ -9,14 +9,15 @@ import (
 	"log"
 	"os"
 	"os/exec"
+	"os/signal"
 	"os/user"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 
 	//"runtime/debug"
 
-	"github.com/charmbracelet/bubbles/progress"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -28,6 +29,13 @@ type fzfFinishedMsg struct {
 	success  bool
 	errorMsg string
 }
+
+// themeReloadMsg triggers a theme re-resolution and repaint (sent on SIGUSR1)
+type themeReloadMsg struct{}
+
+// teaProgram is kept so signal handlers can push messages into the running
+// bubbletea loop.
+var teaProgram *tea.Program
 
 var helpPath string
 var home string
@@ -114,6 +122,13 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	case panicMsg:
 		log.Printf("Fatal Error: %s", msg)
 		return m, tea.Quit
+
+	case themeReloadMsg:
+		// Palette was already re-resolved by the signal handler; repaint
+		// with the new styles.
+		log.Print("Repainting after theme reload")
+		m.viewport.SetContent(m.generateContent())
+		return m, nil
 
 	case runFinishedMsg:
 		if !msg.errok && msg.err != nil {
@@ -585,6 +600,16 @@ func main() {
 
 	LoadConfig()
 
+	// Dynamic theming: detect terminal color capability, resolve the
+	// palette, and build styles.
+	InitTheme()
+
+	// bfm --test-colors: render a swatch of the resolved theme and exit
+	if len(os.Args) > 1 && os.Args[1] == "--test-colors" {
+		printTestColors()
+		return
+	}
+
 	startDir := getStartDir(os.Args)
 
 	if err != nil {
@@ -604,10 +629,23 @@ func main() {
 	}
 	m.tabs[0].AddHistory(startDir)
 
-	m.scrollProgress = progress.New(progress.WithScaledGradient("#FF7CCB", "#FDFF8C"))
-
 	// Create a new tea program and run it.
 	p := tea.NewProgram(m, tea.WithAltScreen(), tea.WithoutBracketedPaste())
+	teaProgram = p
+
+	// SIGUSR1 reloads the theme (e.g. from an Omarchy theme-set hook that
+	// runs `pkill -USR1 -x bfm`). The handler re-resolves the palette and
+	// asks the UI to repaint.
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGUSR1)
+	go func() {
+		for range sigCh {
+			log.Print("Received SIGUSR1; reloading theme")
+			ReloadTheme()
+			p.Send(themeReloadMsg{})
+		}
+	}()
+
 	if _, err := p.Run(); err != nil {
 		log.Fatal(err)
 	}

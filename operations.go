@@ -123,6 +123,14 @@ func (m *model) handleResize(msg tea.WindowSizeMsg) {
 	verticalMarginHeight := headerHeight + footerHeight
 
 	m.viewportHeight = msg.Height - verticalMarginHeight
+	if m.viewportHeight < 1 {
+		// Very small terminal: header+footer exceed the window height.
+		// A negative/zero viewport height makes bubbles' viewport panic.
+		m.viewportHeight = 1
+	}
+	if msg.Width < 1 {
+		msg.Width = 1
+	}
 
 	if !m.firstResize {
 		// Since this program is using the full size of the viewport we
@@ -137,7 +145,7 @@ func (m *model) handleResize(msg tea.WindowSizeMsg) {
 
 	} else {
 		m.viewport.Width = msg.Width * 3
-		m.viewport.Height = msg.Height - verticalMarginHeight
+		m.viewport.Height = m.viewportHeight
 	}
 	m.viewport.SetContent(m.generateContent())
 

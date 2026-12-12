@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/progress"
 	"github.com/charmbracelet/bubbles/viewport"
 )
 
@@ -42,7 +41,6 @@ type model struct {
 	termWidth      int
 	termHeight     int
 	viewport       viewport.Model
-	scrollProgress progress.Model
 	viewportHeight int
 
 	// State Fields

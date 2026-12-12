@@ -104,6 +104,10 @@ func truncateFileName(name string, maxNameWidth int) string {
 	}
 
 	startKeepAmt := maxNameWidth - len(end)
+	if startKeepAmt < 0 {
+		// Very narrow terminal: just show the ellipsis + extension
+		startKeepAmt = 0
+	}
 	start := name[0:startKeepAmt]
 	return start + end
 }
@@ -165,9 +169,9 @@ func (m model) headerView() string {
 	tt := lipgloss.JoinHorizontal(lipgloss.Top, tabs...)
 
 	cwd := rCwd(compressCWD(m.CurrentTab.directory))
-	main := lipgloss.JoinHorizontal(lipgloss.Top, tt, rSubtle("   "), cwd)
+	main := lipgloss.JoinHorizontal(lipgloss.Top, tt, rTopFill("   "), cwd)
 
-	fill := rSubtle(strings.Repeat(" ", Max(0, m.termWidth-lipgloss.Width(main))))
+	fill := rTopFill(strings.Repeat(" ", Max(0, m.termWidth-lipgloss.Width(main))))
 
 	header := lipgloss.JoinHorizontal(lipgloss.Top, main, fill)
 
@@ -192,7 +196,7 @@ func renderModeStatus(mode int) string {
 
 func renderFilter(tab *tabData) string {
 	filter := tab.filter
-	invertedStyle := lipgloss.NewStyle().Foreground(subtleColor).Background(brightWhiteColor).Italic(true)
+	invertedStyle := filterCursorStyle
 	if filter == "" {
 		return invertedStyle.Render(" ")
 	}
@@ -210,12 +214,6 @@ func renderFilter(tab *tabData) string {
 func renderStats(tab *tabData) string {
 	return rStats(fmt.Sprintf("%d/%d", tab.cursor+1, len(tab.filteredFiles)))
 }
-
-//func (m *model) renderScrollStatus() string {
-//	m.scrollProgress.Width = 20
-//	m.scrollProgress.ShowPercentage = false
-//	return m.scrollProgress.ViewAs(m.viewport.ScrollPercent())
-//}
 
 func (m *model) renderSelectedStatus() string {
 	if len(m.selectedFiles) == 0 {
@@ -259,7 +257,7 @@ func (m model) footerView() string {
 	fcount := m.termWidth - W(mode) - W(filter) - W(stats) - W(selStats) - W(sortStatus) - W(help)
 	fcount = Max(0, fcount)
 
-	fill := rSubtle(strings.Repeat(" ", fcount))
+	fill := rBottomFill(strings.Repeat(" ", fcount))
 
 	footer := lipgloss.JoinHorizontal(lipgloss.Top,
 		mode,
@@ -317,29 +315,36 @@ func (m *model) generateContent() string {
 		nameWidth := utf8.RuneCountInString(name)
 		spaceWidth := maxNameWidth - nameWidth - 1
 
-		text := fmt.Sprintf("%s %-"+strconv.Itoa(nameWidth)+"s", icon, name)
+		text := fmt.Sprintf(" %-"+strconv.Itoa(nameWidth)+"s", name)
 		space := ""
 		if spaceWidth > 0 {
 			space = fmt.Sprintf("%"+strconv.Itoa(spaceWidth)+"s", " ")
 		}
 
-		fileStyle := fileDefault
+		// Type colors apply to the icon; names use the file color except
+		// folders, which keep the folder color on both icon and name.
+		iconStyle := fileDefault
 		if f.IsDir() {
-			fileStyle = directory
+			iconStyle = directory
 		} else if isSymDir(ct.absdir, f) {
-			fileStyle = symDirectory
+			iconStyle = symDirectory
 		} else if strings.HasSuffix(strings.ToLower(f.Name()), ".xlsx") {
-			fileStyle = excel
+			iconStyle = excel
 		} else if strings.HasSuffix(strings.ToLower(f.Name()), ".xls") {
-			fileStyle = excel
+			iconStyle = excel
 		} else if strings.HasSuffix(strings.ToLower(f.Name()), ".xlsm") {
-			fileStyle = excel
+			iconStyle = excel
 		} else if strings.HasSuffix(strings.ToLower(f.Name()), ".docx") {
-			fileStyle = wordDoc
+			iconStyle = wordDoc
 		} else if strings.HasSuffix(strings.ToLower(f.Name()), ".doc") {
-			fileStyle = wordDoc
+			iconStyle = wordDoc
 		} else if strings.HasSuffix(strings.ToLower(f.Name()), ".pdf") {
-			fileStyle = pdf
+			iconStyle = pdf
+		}
+		// Folder names keep the folder color; other names use the file color.
+		nameStyle := fileDefault
+		if f.IsDir() {
+			nameStyle = directory
 		}
 
 		spaceStyle := fileDefault
@@ -365,7 +370,8 @@ func (m *model) generateContent() string {
 		}
 
 		if i == ct.cursor {
-			fileStyle = fileStyle.Copy().Background(cursorBgColor)
+			iconStyle = iconStyle.Copy().Background(cursorBgColor)
+			nameStyle = nameStyle.Copy().Background(cursorBgColor)
 			spaceStyle = spaceStyle.Copy().Background(cursorBgColor)
 			sizeStyle = sizeStyle.Copy().Background(cursorBgColor)
 			modStyle = modStyle.Copy().Background(cursorBgColor)
@@ -373,11 +379,13 @@ func (m *model) generateContent() string {
 
 		// Override if selected
 		if m.Selected(ct.absdir, f) != -1 {
-			fileStyle = selected
+			iconStyle = selected
+			nameStyle = selected
 		}
 
 		doc.WriteString(cursorStyle.Render(cursorText)) // 2 characters
-		doc.WriteString(fileStyle.Render(text))
+		doc.WriteString(iconStyle.Render(icon))
+		doc.WriteString(nameStyle.Render(text))
 		if full {
 			doc.WriteString(spaceStyle.Render(space))
 			doc.WriteString(modStyle.Render(fmt.Sprintf(" %5s", mod)))  // 6 characters

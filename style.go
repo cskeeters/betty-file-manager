@@ -8,204 +8,212 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
+// Color palette variables assigned by rebuildStyles() from the resolved
+// theme palette (see theme.go). Type is lipgloss.TerminalColor so the
+// palette can hold ANSI values depending on the terminal's capability
+// level.
 var (
-	subtleColor = lipgloss.AdaptiveColor{Light: "#D9DCCF", Dark: "#383838"}
-	cursorBgColor = subtleColor
+	// cursorBgColor is the cursor row's background band, applied by
+	// view.go on top of whatever foreground the file type chose.
+	cursorBgColor lipgloss.TerminalColor
 
-	headingBarBg = subtleColor
-	statusBarBg = subtleColor
-
-	//selectedColor = lipgloss.AdaptiveColor{Light: "#DDDDDD", Dark: "#222222"}
-	//selectedBgColor = lipgloss.AdaptiveColor{Light: "#222222", Dark: "#98bb6c"}
-	selectedColor = lipgloss.AdaptiveColor{Light: "#DDDDDD", Dark: "#222222"}
-	selectedBgColor = lipgloss.AdaptiveColor{Light: "#222222", Dark: "#55a600"}
-	selStatsBgColor = selectedBgColor
-
-	activeColor = lipgloss.AdaptiveColor{Light: "#222222", Dark: "#EEEEEE"}
-	inactiveColor = lipgloss.AdaptiveColor{Light: "#EEEEEE", Dark: "#555555"}
-
-	statusColor = lipgloss.AdaptiveColor{Light: "#0c0c0c", Dark: "#0c0c0c"}
-
-	whiteColor = lipgloss.AdaptiveColor{Light: "#333", Dark: "#BBB"}
-	brightWhiteColor = lipgloss.AdaptiveColor{Light: "#000", Dark: "#FFF"}
-
-	commandBgColor = lipgloss.AdaptiveColor{Light: "#b341e7", Dark: "#b341e7"}
-	filterBgColor = lipgloss.AdaptiveColor{Light: "#ff4d86", Dark: "#ff4d86"}
-	sortBgColor = lipgloss.AdaptiveColor{Light: "#6d00e8", Dark: "#6d00e8"}
-	helpBgColor = lipgloss.AdaptiveColor{Light: "#b341e7", Dark: "#b341e7"}
-
-	tabSelectedBgColor = helpBgColor
-	tabBgColor = sortBgColor
-
-	helpSectionColor = lipgloss.AdaptiveColor{Light: "#000050", Dark: "#80A0FF"}
-	helpPluginsColor = lipgloss.AdaptiveColor{Light: "#000050", Dark: "#A080FF"}
-	helpKeyColor = filterBgColor
-	helpDescColor = lipgloss.AdaptiveColor{Light: "#000050", Dark: "#FFFFFF"}
-
-	cursorColor = filterBgColor
-
-	symDirColor = tabSelectedBgColor
-	dirColor = tabSelectedBgColor
-
-	//Icon Colors
-	excelColor = lipgloss.AdaptiveColor{Light: "#000050", Dark: "#55a600"}
-	docColor = lipgloss.AdaptiveColor{Light: "#000050", Dark: "#2e6fe4"}
-	pdfColor = lipgloss.AdaptiveColor{Light: "#000050", Dark: "#c23737"}
-
-	// pink #e9516a
-
-	rSection = lipgloss.NewStyle().
-		Foreground(helpSectionColor).
-		PaddingBottom(1).
-		Render
-
-	rKey = lipgloss.NewStyle().
-		Foreground(helpKeyColor).
-		Render
-
-	rDesc = lipgloss.NewStyle().
-		Foreground(helpDescColor).
-		Render
-
-	rCwd = lipgloss.NewStyle().
-		Foreground(brightWhiteColor).
-		Background(headingBarBg).
-		Render
-
-	rSubtle = lipgloss.NewStyle().
-		Background(subtleColor).
-		Render
-
-	cursorStyle = lipgloss.NewStyle().
-		Foreground(cursorColor)
-
-	selected = lipgloss.NewStyle().
-		Foreground(brightWhiteColor).
-		Background(selectedBgColor)
-
-	rTabSelected = lipgloss.NewStyle().
-		Foreground(whiteColor).
-		Background(tabSelectedBgColor).
-		Padding(0, 1).
-		Render
-
-	rTabActive = lipgloss.NewStyle().
-		Foreground(whiteColor).
-		Background(tabBgColor).
-		Padding(0, 1).
-		Render
-
-
-	rTabInactive = lipgloss.NewStyle().
-		Foreground(inactiveColor).
-		Background(headingBarBg).
-		Padding(0, 1).
-		Render
-
-	rCommand = lipgloss.NewStyle().
-		Foreground(whiteColor).
-		Background(commandBgColor).
-		Padding(0, 1).
-		Render
-
-	riCommand = lipgloss.NewStyle().
-		Foreground(commandBgColor).
-		Background(statusBarBg).
-		Render
-
-
-	rFilter = lipgloss.NewStyle().
-		Foreground(whiteColor).
-		Background(filterBgColor).
-		Padding(0, 1).
-		Render
-
-	riFilter = lipgloss.NewStyle().
-		Foreground(filterBgColor).
-		Background(statusBarBg).
-		Render
-
-
-	rFilterText = lipgloss.NewStyle().
-		Background(subtleColor).
-		Italic(true).
-		Render
-
-	rSort = lipgloss.NewStyle().
-		Foreground(whiteColor).
-		Background(sortBgColor).
-		Padding(0, 1).
-		Render
-
-	rHelp = lipgloss.NewStyle().
-		Foreground(whiteColor).
-		Background(helpBgColor).
-		Padding(0, 1).
-		Render
-
-	riHelp = lipgloss.NewStyle().
-		Foreground(helpBgColor).
-		Background(statusBarBg).
-		Render
-
-	rStats = lipgloss.NewStyle().
-		Background(subtleColor).
-		Padding(0, 1).
-		Render
-
-	rSelStats = lipgloss.NewStyle().
-		Foreground(brightWhiteColor).
-		Background(selStatsBgColor).
-		Padding(0, 1).
-		Render
-
-	directory = lipgloss.NewStyle().
-		Foreground(dirColor)
-
-	symDirectory = lipgloss.NewStyle().
-		Foreground(symDirColor)
-
-	excel = lipgloss.NewStyle().
-		Foreground(excelColor)
-
-	wordDoc = lipgloss.NewStyle().
-		Foreground(docColor)
-
-	pdf = lipgloss.NewStyle().
-		Foreground(pdfColor)
-
-	fileDefault = lipgloss.NewStyle().
-		Foreground(whiteColor)
-
-	// For file modification time
-	hourStyle = lipgloss.NewStyle().
-		Foreground(helpBgColor)
-	dayStyle = lipgloss.NewStyle().
-		Foreground(helpBgColor)
-	weekStyle = lipgloss.NewStyle().
-		Foreground(sortBgColor)
-	monthStyle = lipgloss.NewStyle().
-		Foreground(brightWhiteColor)
-	yearStyle = lipgloss.NewStyle().
-		Foreground(whiteColor)
-
-	// For file size
-	byteStyle = lipgloss.NewStyle().
-		Foreground(whiteColor)
-
-	kByteStyle = lipgloss.NewStyle().
-		Foreground(brightWhiteColor)
-
-	mByteStyle = lipgloss.NewStyle().
-		Foreground(sortBgColor)
-
-	gByteStyle = lipgloss.NewStyle().
-		Foreground(helpBgColor)
+	// filterCursorStyle is the filter input's inverted cursor character.
+	filterCursorStyle lipgloss.Style
 )
 
+// Render functions for the various UI elements. Assigned by rebuildStyles().
+var (
+	rSection    func(...string) string
+	rKey        func(...string) string
+	rDesc       func(...string) string
+	rCwd        func(...string) string
+	rTopFill    func(...string) string
+	rBottomFill func(...string) string
+
+	cursorStyle lipgloss.Style
+	selected    lipgloss.Style
+
+	rTabSelected func(...string) string
+	rTabActive   func(...string) string
+	rTabInactive func(...string) string
+
+	rCommand  func(...string) string
+	riCommand func(...string) string
+
+	rFilter  func(...string) string
+	riFilter func(...string) string
+
+	rFilterText func(...string) string
+
+	rSort func(...string) string
+
+	rHelp  func(...string) string
+	riHelp func(...string) string
+
+	rStats    func(...string) string
+	rSelStats func(...string) string
+
+	directory    lipgloss.Style
+	symDirectory lipgloss.Style
+
+	excel       lipgloss.Style
+	wordDoc     lipgloss.Style
+	pdf         lipgloss.Style
+	fileDefault lipgloss.Style
+
+	// For file modification time
+	hourStyle  lipgloss.Style
+	dayStyle   lipgloss.Style
+	weekStyle  lipgloss.Style
+	monthStyle lipgloss.Style
+	yearStyle  lipgloss.Style
+
+	// For file size
+	byteStyle  lipgloss.Style
+	kByteStyle lipgloss.Style
+	mByteStyle lipgloss.Style
+	gByteStyle lipgloss.Style
+)
+
+// fg builds a style with an optional foreground.
+func fg(c lipgloss.TerminalColor) lipgloss.Style {
+	s := lipgloss.NewStyle()
+	if c != nil {
+		s = s.Foreground(c)
+	}
+	return s
+}
+
+// applyAttrs applies SGR attribute codes (1 bold, 2 faint, 3 italic,
+// 4 underline, 5 blink, 7 reverse, 9 strikethrough) to a style.
+func applyAttrs(s lipgloss.Style, attrs []int) lipgloss.Style {
+	for _, a := range attrs {
+		switch a {
+		case 1:
+			s = s.Bold(true)
+		case 2:
+			s = s.Faint(true)
+		case 3:
+			s = s.Italic(true)
+		case 4:
+			s = s.Underline(true)
+		case 5:
+			s = s.Blink(true)
+		case 7:
+			s = s.Reverse(true)
+		case 9:
+			s = s.Strikethrough(true)
+		}
+	}
+	return s
+}
+
+// fgStyled builds a style for a role's foreground: its color plus any
+// attributes configured with it (e.g. "1;31" = bold red).
+func fgStyled(role string) lipgloss.Style {
+	if themeRoles == nil {
+		return lipgloss.NewStyle()
+	}
+	st := themeRoles[role]
+	return applyAttrs(fg(st.fg), st.fgAttrs)
+}
+
+// bgStyled builds a style for a role's background plus its attributes.
+func bgStyled(role string) lipgloss.Style {
+	if themeRoles == nil {
+		return lipgloss.NewStyle()
+	}
+	st := themeRoles[role]
+	s := lipgloss.NewStyle()
+	if st.bg != nil {
+		s = s.Background(st.bg)
+	}
+	return applyAttrs(s, st.bgAttrs)
+}
+
+// onBG returns s painted on the background of bgRole (a nil bg leaves
+// the terminal's background).
+func onBG(s lipgloss.Style, bgRole string) lipgloss.Style {
+	if c := roleBG(bgRole); c != nil {
+		s = s.Background(c)
+	}
+	return s
+}
+
+// pairStyled returns a pair role's foreground over its own background.
+func pairStyled(role string) lipgloss.Style {
+	return onBG(fgStyled(role), role)
+}
+
+// rebuildStyles assigns every style from the resolved theme palette.
+// Called at startup (InitTheme) and on theme reload. Each UI element is
+// painted by its own role, so roles no longer bleed into one another.
+func rebuildStyles() {
+	cursorBgColor = roleBG(roleCursor)
+
+	// Filter input's inverted cursor character (pair role).
+	filterCursorStyle = pairStyled(roleFilterCursor)
+
+	// Heading bar: tabs, CWD path, filler.
+	rCwd = onBG(fgStyled(rolePath), roleTopStatus).Render
+	rTopFill = bgStyled(roleTopStatus).Render
+	rBottomFill = bgStyled(roleBottomStatus).Render
+
+	// Help popup: section headings, key names, descriptions.
+	rSection = fgStyled(roleHelpH1).PaddingBottom(1).Render
+	rKey = fgStyled(roleHelpShortcut).Render
+	rDesc = fgStyled(roleHelpDescription).Render
+
+	rTabActive = pairStyled(roleTabActive).Padding(0, 1).Render
+	rTabSelected = pairStyled(roleTabSelected).Padding(0, 1).Render
+	rTabInactive = onBG(fgStyled(roleTabInactive), roleTopStatus).Padding(0, 1).Render
+
+	// Status bar: mode chips (with powerline-style separators painted in
+	// the chip's own background color), filter text, stats.
+	rCommand = pairStyled(roleMode).Padding(0, 1).Render
+	riCommand = fg(roleBG(roleMode)).Background(roleBG(roleBottomStatus)).Render
+
+	rFilter = pairStyled(roleMode).Padding(0, 1).Render
+	riFilter = fg(roleBG(roleMode)).Background(roleBG(roleBottomStatus)).Render
+
+	rFilterText = pairStyled(roleFilter).Render
+
+	rSort = pairStyled(roleSortedStatus).Padding(0, 1).Render
+
+	rHelp = pairStyled(roleHelpStatus).Padding(0, 1).Render
+	riHelp = fg(roleBG(roleHelpStatus)).Background(roleBG(roleBottomStatus)).Render
+
+	rStats = fgStyled(rolePosition).Padding(0, 1).Render
+	rSelStats = pairStyled(roleSelectedStatus).Padding(0, 1).Render
+
+	// File list: cursor row, selection, per-type foregrounds.
+	cursorStyle = fgStyled(roleCursorMarker)
+	selected = pairStyled(roleSelected)
+
+	directory = fgStyled(roleFolder)
+	symDirectory = fgStyled(roleSymlink)
+
+	excel = fgStyled(roleExcel)
+	wordDoc = fgStyled(roleWord)
+	pdf = fgStyled(roleAcrobat)
+	fileDefault = fgStyled(roleFile)
+
+	// Modification-time columns: recent (h/d/w) vs months vs years.
+	hourStyle = fgStyled(roleLastModifiedRecent)
+	dayStyle = fgStyled(roleLastModifiedRecent)
+	weekStyle = fgStyled(roleLastModifiedRecent)
+	monthStyle = fgStyled(roleLastModified)
+	yearStyle = fgStyled(roleLastModifiedOld)
+
+	// Size columns: bytes, KB, MB, GB.
+	byteStyle = fgStyled(roleSizeSmall)
+	kByteStyle = fgStyled(roleSizeMedium)
+	mByteStyle = fgStyled(roleSizeLarge)
+	gByteStyle = fgStyled(roleSizeXLarge)
+}
 
 // return nerd font icon for filetype
-func getIcon(dir string, file fs.DirEntry) (string) {
+func getIcon(dir string, file fs.DirEntry) string {
 	if file.IsDir() {
 		return ""
 	}
@@ -213,13 +221,13 @@ func getIcon(dir string, file fs.DirEntry) (string) {
 		return ""
 	}
 
-	if file.Type() & os.ModeSymlink != 0 {
+	if file.Type()&os.ModeSymlink != 0 {
 		return ""
 	}
-	if file.Type() & os.ModeDevice != 0 {
+	if file.Type()&os.ModeDevice != 0 {
 		return ""
 	}
-	if file.Type() & os.ModeNamedPipe != 0 {
+	if file.Type()&os.ModeNamedPipe != 0 {
 		return "󰟥"
 	}
 

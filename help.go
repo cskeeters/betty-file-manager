@@ -39,9 +39,7 @@ func help_keys(command string) string {
 func writePlugins(doc *strings.Builder, section string) {
 	var first = true
 
-	rPlugins := lipgloss.NewStyle().
-		Foreground(helpPluginsColor).
-		Render
+	rPlugins := fgStyled(roleHelpH2).Render
 
 	for _, plugin := range config.Plugins {
 		if plugin.Section == section {
