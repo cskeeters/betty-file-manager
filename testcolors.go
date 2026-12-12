@@ -109,4 +109,19 @@ func printCodeRef() {
 	fmt.Print("  e.g. ")
 	fmt.Println(lipgloss.NewStyle().Foreground(lipgloss.Color("200")).Render(" 38;5;200 "))
 	fmt.Println()
+	fmt.Println("Truecolor: \"38;2;r;g;b\" foreground,")
+	fmt.Println("           \"48;2;r;g;b\" background (components 0-255)")
+	fmt.Print("  e.g. ")
+	fmt.Println(lipgloss.NewStyle().Foreground(lipgloss.Color("#4c9aff")).Render(" 38;2;76;154;255 "),
+		lipgloss.NewStyle().Background(lipgloss.Color("#4c9aff")).Foreground(lipgloss.Color("0")).Render(" 48;2;76;154;255 "))
+	fmt.Println()
+	fmt.Println("Grayscale ramp (slots 232-255): \"38;5;N\" / \"48;5;N\",")
+	fmt.Println("                                darkest (232) to lightest (255)")
+	for row := 0; row < 3; row++ {
+		for i := 0; i < 8; i++ {
+			fmt.Print(cellFG(232+row*8+i, 232+row*8+i), " ")
+		}
+		fmt.Println()
+	}
+	fmt.Println()
 }
